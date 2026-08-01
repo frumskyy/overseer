@@ -28,6 +28,11 @@ services:
       HTTP_PROXY: http://egress-proxy:8888
       HTTPS_PROXY: http://egress-proxy:8888
       NO_PROXY: localhost,127.0.0.1
+      # Required for the Claude Code CLI to authenticate headlessly (no
+      # keychain/OAuth inside Linux). Set in your shell or a docker/.env file
+      # (gitignored) before running `claude` inside afkbot — never commit a
+      # real value here. Not needed just to build/start the container.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
       - ..:/workspace
     working_dir: /workspace

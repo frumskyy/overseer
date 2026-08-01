@@ -25,3 +25,6 @@ api.nuget.org
 github.com
 *.github.com
 codeload.github.com
+
+# Anthropic API — needed for the Claude Code CLI running unattended inside afkbot
+api.anthropic.com

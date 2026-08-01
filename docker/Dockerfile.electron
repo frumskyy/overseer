@@ -8,6 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
+# Pinned to match the host's Claude Code version (see `claude --version`) so
+# behavior stays consistent between host-driven and unattended-in-container runs.
+RUN npm install -g @anthropic-ai/claude-code@2.1.220
+
 WORKDIR /workspace
 RUN chown node:node /workspace
 USER node

@@ -1,0 +1,15 @@
+# Sandbox for the `afkbot` implementer service. Has no direct internet route —
+# only reaches package registries / the git remote via egress-proxy (see
+# docker-compose.electron.yml and Dockerfile.egress-proxy).
+FROM node:22-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+RUN chown node:node /workspace
+USER node
+
+CMD ["sleep", "infinity"]

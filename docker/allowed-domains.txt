@@ -1,0 +1,27 @@
+# Domains afkbot may reach through the egress proxy. Package registries for
+# both supported stacks, plus a git remote host. Edit the git-remote section
+# for your actual host if it isn't GitHub.
+#
+# NOTE: this only covers HTTPS traffic (CONNECT tunneling filtered by SNI
+# hostname). It does not cover SSH git remotes (git@host:...) — those bypass
+# this proxy entirely. If your app pushes over SSH, afkbot needs a different
+# mechanism (e.g. an HTTPS remote, or a SOCKS-proxy equivalent) not provided
+# here.
+
+# Python
+pypi.org
+files.pythonhosted.org
+
+# Node / npm (used by the frontend half of both stacks)
+registry.npmjs.org
+registry.npmjs.com
+
+# .NET
+nuget.org
+api.nuget.org
+*.nuget.org
+
+# Git remote — adjust if not GitHub
+github.com
+*.github.com
+codeload.github.com

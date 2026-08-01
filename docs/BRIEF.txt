@@ -1,0 +1,32 @@
+I want to create a lightweight timetracking app. 
+
+Overview:
+Track time on a flexible timeslot level. A given task or ticket can have multiple timelogs for a given day, week, month, etc. 
+The user should be able to Set (think of these as Excel columns). For each row (timelog entry):
+    A) The task Ticket number or reference Id
+    B) Description of the timelog entry (what was done, or what is being worked on)
+    C) The start time 
+    D) The end time
+    E) The task duration: Two options: automatically calculated by subtracting the difference from end time and start time. OR the user can input the duration manaully if no start time or end time is specified (SEE NOTE)*
+    F) Time logged on ticket on external platform (Y/N)?
+
+
+* Note on Duration: The app should be flexible and user-friendly. That's why there will be two modes of getting task duration - either input your start and stop times, or if you weren't tracking that carefully, enter the duration yourself
+
+**DASHBOARD**
+The app dashboard should have the option to display:
+*Daily time totals (time recorded vs time logged) - with a configurable time goal (i.e, 8 hours, 7 hours)
+*Weekly time totals (time recorded vs time logged) - with a configurable time goal (i.e, 40 hours)
+*Monthly time totals (time recorded vs time logged)
+
+View time totals by Ticket/Ref ID number:
+- View Total for Given day (for example, I have an Admin Ticket with ID 0001 and I handle multiple admin tasks throughout the day. I don't want to calculate these totals by hand - at the end of the day, I can see how much time I logged for this ticket number)
+- View Total for Given Week
+- View Total for Given Month
+
+
+Deployment:
+Electron-based desktop app? 
+
+Cloud connectivity:
+Lightweight, no heavy duty cloud infrastucture - but it might be good be able to use cloud-based spreadsheets (as the time sheet itself) to be read from so that users (ie myself) can have access to the same metrics across different machines

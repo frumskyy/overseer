@@ -1,0 +1,35 @@
+# Two-container devcontainer for the AFK implementer (see
+# Dockerfile.egress-proxy for the reasoning): `afkbot` sits on an internal
+# network with no direct internet route and can only reach the outside world
+# through `egress-proxy`, whose allowlist (allowed-domains.txt) is what
+# "network egress restricted to package registries + the git remote" means
+# in practice.
+networks:
+  internet:
+  afkbot-internal:
+    internal: true
+
+services:
+  egress-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile.egress-proxy
+    networks:
+      - internet
+      - afkbot-internal
+
+  afkbot:
+    build:
+      context: .
+      dockerfile: Dockerfile.electron
+    networks:
+      - afkbot-internal
+    environment:
+      HTTP_PROXY: http://egress-proxy:8888
+      HTTPS_PROXY: http://egress-proxy:8888
+      NO_PROXY: localhost,127.0.0.1
+    volumes:
+      - ..:/workspace
+    working_dir: /workspace
+    depends_on:
+      - egress-proxy

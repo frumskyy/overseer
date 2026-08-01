@@ -1,0 +1,11 @@
+# Sole internet route for the `afkbot` service. Attached to both the
+# internet-facing default network and the afkbot-restricted internal network
+# (see docker-compose.*.yml) — afkbot has no other way out, so this proxy's
+# allowlist in allowed-domains.txt is what "network egress restricted to
+# package registries + the git remote" actually means in practice.
+FROM alpine:3.20
+RUN apk add --no-cache tinyproxy
+COPY tinyproxy.conf /etc/tinyproxy/tinyproxy.conf
+COPY allowed-domains.txt /etc/tinyproxy/allowed-domains.txt
+EXPOSE 8888
+CMD ["tinyproxy", "-d"]

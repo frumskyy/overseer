@@ -1,0 +1,13 @@
+[commands]
+unit_test = ["npm", "test"]
+full_test = ["npm", "test"]
+# No Playwright suite exists yet (out of scope for the scaffold ticket).
+# Replace this no-op once e2e coverage is added.
+e2e_test = ["true"]
+format_check = ["npx", "prettier", "--check", "."]
+lint = ["npm", "run", "lint"]
+type_check = ["npm", "run", "typecheck"]
+
+[test_patterns]
+file_regex = "(test_|_test|\\.spec\\.|\\.test\\.)"
+tamper_regex = "\\.(skip|only)\\(|@pytest\\.mark\\.skip|xit\\("

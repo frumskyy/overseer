@@ -1,0 +1,49 @@
+# agent-harness-kit devcontainer — Electron/React/TypeScript stack.
+#
+# Built once, run as two separate docker-compose services (dev, afkbot) from
+# the SAME image — identical toolchain for both, but afkbot's container sits
+# on a network-isolated subnet with no direct internet route (see
+# docker-compose.electron-react-ts.yml and Dockerfile.egress-proxy). Isolation
+# is per-CONTAINER, not per-user-inside-one-container — see
+# docs/adr/0003-two-containers-not-two-users.md for why.
+#
+# Unlike the Python/.NET presets, this stack has no separate backend runtime
+# to install — Node is both the app's own toolchain and what the Claude Code
+# CLI runs on, so there's one fewer moving part here.
+FROM node:22-bookworm
+
+ARG DEV_UID=1000
+ARG DEV_GID=1000
+ARG AFKBOT_UID=1001
+ARG AFKBOT_GID=1001
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      git build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Claude Code CLI — afkbot runs this unattended (`--dangerously-skip-permissions`);
+# dev can also use it interactively. @latest at build time: this is a reusable
+# kit template, so rebuilding picks up updates rather than needing a version
+# bumped by hand. See docs/adr/0005-devcontainer-claude-auth.md for how it
+# authenticates inside the container (no host Keychain/OAuth access here).
+RUN npm install -g @anthropic-ai/claude-code
+
+# The node:* base image already ships a `node` user/group at UID/GID 1000,
+# which collides with DEV_UID/DEV_GID's default — remove it so devuser can
+# take that UID/GID instead (kept at 1000 to match typical Linux host UIDs
+# for volume-mount write permissions, consistent with the other presets).
+RUN userdel -r node 2>/dev/null; groupdel node 2>/dev/null; true
+
+# devuser: interactive planning/grilling/slicing. Runs in the `dev` compose
+# service, which has normal internet access via the default network.
+RUN groupadd -g "$DEV_GID" devuser \
+    && useradd -m -u "$DEV_UID" -g devuser -s /bin/bash devuser
+
+# afkbot: unattended implementer only (`claude --dangerously-skip-permissions`).
+# Runs in the `afkbot` compose service on the network-isolated subnet — that
+# isolation, not this user's identity, is the real backstop.
+RUN groupadd -g "$AFKBOT_GID" afkbot \
+    && useradd -m -u "$AFKBOT_UID" -g afkbot -s /bin/bash afkbot
+
+WORKDIR /workspace-root
+CMD ["sleep", "infinity"]

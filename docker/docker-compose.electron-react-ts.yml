@@ -1,0 +1,67 @@
+# Two containers, one image: `dev` for interactive planning/grilling/slicing,
+# `afkbot` for the unattended implementer only. Same toolchain, different
+# network access — see docs/adr/0003-two-containers-not-two-users.md for why
+# this is two containers rather than two users sharing one.
+#
+# Volumes mount the PARENT of this app repo (../..  relative to this file, in
+# docker/), not just the repo itself — so sibling git worktrees created by
+# `git worktree add ../<app>-<ticket-id>` on the host are visible inside
+# without restarting anything.
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.electron-react-ts
+    user: devuser
+    volumes:
+      - ../..:/workspace-root
+      # Persists an interactive `claude` browser login across rebuilds —
+      # otherwise it'd be wiped every time the container is recreated.
+      - devuser-claude-home:/home/devuser/.claude
+    command: ["sleep", "infinity"]
+    environment:
+      # Auth for Claude Code — see docs/adr/0005-devcontainer-claude-auth.md.
+      # CLAUDE_CODE_OAUTH_TOKEN (via `claude setup-token`, subscription
+      # billing) is preferred; ANTHROPIC_API_KEY (direct API billing) also
+      # works. Set one in docker/.env, or just log in interactively here.
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    networks:
+      - default
+
+  afkbot:
+    build:
+      context: .
+      dockerfile: Dockerfile.electron-react-ts
+    user: afkbot
+    volumes:
+      - ../..:/workspace-root
+    command: ["sleep", "infinity"]
+    environment:
+      - HTTP_PROXY=http://egress-proxy:8888
+      - HTTPS_PROXY=http://egress-proxy:8888
+      - NO_PROXY=localhost,127.0.0.1
+      # No interactive login is possible here (unattended) — one of these
+      # must be set (see docker/.env.example).
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    networks:
+      - afkbot-restricted
+    depends_on:
+      - egress-proxy
+
+  egress-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile.egress-proxy
+    networks:
+      - default
+      - afkbot-restricted
+
+networks:
+  default: {}
+  afkbot-restricted:
+    internal: true
+
+volumes:
+  devuser-claude-home:
